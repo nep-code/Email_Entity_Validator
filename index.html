@@ -1,0 +1,349 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --c-bg:#0d0e12;--c-surface:#13151c;--c-surface2:#1a1d27;
+  --c-border:#ffffff12;--c-border2:#ffffff20;
+  --c-teal:#00d4aa;--c-teal-dim:#00d4aa22;
+  --c-text:#e8eaf0;--c-muted:#7a7f94;
+  --c-danger:#ff5b6e;--c-warn:#ffb340;--c-ok:#00d4aa;
+  --radius:10px;--font:'Syne',sans-serif;--mono:'DM Mono',monospace;
+}
+body{font-family:var(--font);background:var(--c-bg);color:var(--c-text);min-height:100vh;padding:2rem 1rem;}
+.wrap{max-width:960px;margin:0 auto;}
+.header{text-align:center;margin-bottom:1rem;}
+.header h1{font-size:26px;font-weight:600;letter-spacing:-.4px;color:#fff;margin-bottom:6px;}
+.header p{font-family:"Arial",serif;font-size:12px;color:var(--c-muted);line-height:1.6;}
+.teal{color:var(--c-teal);}
+.card{background:var(--c-surface);border:1px solid var(--c-border);border-radius:var(--radius);padding:1.25rem 1.5rem;margin-bottom:1rem;}
+.label{font-size:11px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--c-muted);margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+.label i{font-size:14px;color:var(--c-teal);}
+.label .hint{font-size:10px;font-style:italic;text-transform:none;letter-spacing:0;color:var(--c-muted);margin-left:4px;}
+textarea{width:100%;height:150px;font-size:13px;font-family:var(--mono);resize:vertical;border:1px solid var(--c-border);border-radius:8px;padding:12px 14px;color:var(--c-text);background:var(--c-surface2);line-height:1.7;outline:none;transition:border-color .2s;}
+textarea:focus{border-color:var(--c-teal);}
+textarea::placeholder{color:var(--c-muted);}
+.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;}
+.btn{font-family:var(--font);font-size:12.5px;font-weight:500;padding:7px 16px;border-radius:7px;border:1px solid var(--c-border2);background:var(--c-surface2);color:var(--c-muted);cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:5px;letter-spacing:.01em;}
+.btn:hover{border-color:var(--c-border2);color:var(--c-text);}
+.btn.active{background:var(--c-teal-dim);border-color:#00d4aa55;color:var(--c-teal);}
+.btn-primary{background:var(--c-teal);color:#0d0e12;border-color:var(--c-teal);font-weight:600;padding:7px 22px;}
+.btn-primary:hover{opacity:.88;color:#0d0e12;}
+.btn-ghost{background:transparent;border-color:transparent;color:var(--c-muted);}
+.btn-ghost:hover{color:var(--c-text);background:transparent;}
+.spacer{flex:1;}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0;}
+.badge{font-size:11.5px;font-weight:500;padding:4px 12px;border-radius:20px;display:flex;align-items:center;gap:4px;}
+.badge i{font-size:13px;}
+.badge.ok{background:#00d4aa18;color:var(--c-ok);border:1px solid #00d4aa33;}
+.badge.warn{background:#ffb34018;color:var(--c-warn);border:1px solid #ffb34033;}
+.badge.err{background:#ff5b6e18;color:var(--c-danger);border:1px solid #ff5b6e33;}
+.preview-box{font-size:13.5px;font-family:var(--mono);line-height:1.9;word-break:break-all;min-height:70px;white-space:pre-wrap;color:var(--c-text);}
+.preview-box .empty{color:var(--c-muted);font-style:italic;font-size:13px;}
+mark{background:#00d4aa28;color:var(--c-teal);border-radius:4px;padding:1px 3px;cursor:pointer;border:1px solid #00d4aa40;transition:background .12s;}
+mark:hover{background:#00d4aa45;}
+mark.converted{background:#7a7f9420;color:var(--c-muted);border-color:#7a7f9440;cursor:default;text-decoration:line-through;text-decoration-color:#7a7f9466;}
+.table-wrap{max-height:240px;overflow-y:auto;border-radius:8px;border:1px solid var(--c-border);}
+.table-wrap::-webkit-scrollbar{width:4px;}
+.table-wrap::-webkit-scrollbar-thumb{background:var(--c-border2);border-radius:4px;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{position:sticky;top:0;background:var(--c-surface2);color:var(--c-muted);font-weight:500;font-size:11px;letter-spacing:.07em;text-transform:uppercase;text-align:left;padding:8px 12px;border-bottom:1px solid var(--c-border);}
+td{padding:7px 12px;border-bottom:1px solid var(--c-border);color:var(--c-text);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr.done td{opacity:.5;}
+td.char{font-size:17px;text-align:center;width:40px;}
+td.code{font-family:var(--mono);font-size:12px;color:var(--c-muted);}
+td.entity{font-family:var(--mono);font-size:12px;color:var(--c-teal);}
+td.cnt{font-family:var(--mono);font-size:12px;color:var(--c-muted);text-align:center;}
+.convert-btn{font-family:var(--font);font-size:11px;font-weight:500;padding:3px 10px;border-radius:5px;border:1px solid var(--c-border2);background:transparent;color:var(--c-muted);cursor:pointer;transition:all .12s;white-space:nowrap;}
+.convert-btn:hover{background:var(--c-teal-dim);color:var(--c-teal);border-color:#00d4aa44;}
+.convert-btn.done{color:var(--c-ok);border-color:#00d4aa33;background:transparent;cursor:default;pointer-events:none;}
+.output-box{font-size:13px;font-family:var(--mono);line-height:1.9;color:var(--c-text);min-height:60px;word-break:break-all;white-space:pre-wrap;border:1px solid var(--c-border);border-radius:8px;padding:12px 14px;background:var(--c-surface2);}
+.copy-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.copy-row span{font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--c-muted);}
+.empty{color:var(--c-muted);font-style:italic;font-size:13px;}
+</style>
+
+<div class="wrap">
+  <div class="header">
+    <h1>Email <span class="teal">Entity</span> Validator</h1>
+    <p>Paste your email copy — special characters are flagged instantly. Click highlights to convert individually, or convert all at once.</p>
+  </div>
+
+  <div class="card">
+    <div class="label"><i class="ti ti-clipboard-text" aria-hidden="true"></i>Email copy</div>
+    <textarea id="input" placeholder="Paste your email text here…&#10;&#10;Example: © 2024 — "Don't miss it!" § 3 applies &amp; more…" oninput="liveValidate()"></textarea>
+    <div class="toolbar">
+      <button class="btn active" id="btn-named" onclick="setMode('named')">Named &amp;copy;</button>
+      <button class="btn" id="btn-num" onclick="setMode('num')">Numeric &#169;</button>
+      <div class="spacer"></div>
+      <button class="btn btn-ghost" onclick="clearAll()"><i class="ti ti-trash" aria-hidden="true"></i>Clear</button>
+      <button class="btn btn-primary" onclick="convertAll()"><i class="ti ti-checks" aria-hidden="true"></i>Convert all</button>
+    </div>
+    <div class="stats" id="stats"></div>
+  </div>
+
+  <div class="card">
+    <div class="label">
+      <i class="ti ti-eye" aria-hidden="true"></i>Preview
+      <span class="hint">(click a highlight to convert individually)</span>
+    </div>
+    <div class="preview-box" id="preview"><span class="empty">Your text will appear here as you type…</span></div>
+  </div>
+
+  <div class="card">
+    <div class="label"><i class="ti ti-table" aria-hidden="true"></i>Detected characters</div>
+    <div id="table-area"><div class="empty">No special characters detected yet.</div></div>
+  </div>
+
+  <div class="card" id="output-card" style="display:none">
+    <div class="copy-row">
+      <span>Converted output</span>
+      <button class="btn" id="copy-btn" onclick="copyOutput()"><i class="ti ti-copy" aria-hidden="true"></i>Copy</button>
+    </div>
+    <div class="output-box" id="output"></div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════
+   ENTITY MAP — edit this object to add/remove symbols
+   Format: 'char': ['&namedEntity;', '&#numericCode;']
+   ═══════════════════════════════════════════════════ */
+const ENTITIES = {
+  /* Core HTML */
+  '\u0026':['&amp;','&#38;'],
+  '\u003C':['&lt;','&#60;'],
+  '\u003E':['&gt;','&#62;'],
+  '\u0022':['&quot;','&#34;'],
+  '\u0027':['&apos;','&#39;'],
+  /* Spaces & punctuation */
+  '\u00A0':['&nbsp;','&#160;'],
+  '\u2013':['&ndash;','&#8211;'],
+  '\u2014':['&mdash;','&#8212;'],
+  '\u2026':['&hellip;','&#8230;'],
+  '\u2022':['&bull;','&#8226;'],
+  /* Quotes */
+  '\u2018':['&lsquo;','&#8216;'],
+  '\u2019':['&rsquo;','&#8217;'],
+  '\u201C':['&ldquo;','&#8220;'],
+  '\u201D':['&rdquo;','&#8221;'],
+  '\u2039':['&lsaquo;','&#8249;'],
+  '\u203A':['&rsaquo;','&#8250;'],
+  /* Legal & trademark */
+  '\u00A9':['&copy;','&#169;'],
+  '\u00AE':['&reg;','&#174;'],
+  '\u2122':['&trade;','&#8482;'],
+  /* Currency */
+  '\u20AC':['&euro;','&#8364;'],
+  '\u00A3':['&pound;','&#163;'],
+  '\u00A5':['&yen;','&#165;'],
+  '\u00A2':['&cent;','&#162;'],
+  /* Math & symbols */
+  '\u00B0':['&deg;','&#176;'],
+  '\u00B1':['&plusmn;','&#177;'],
+  '\u00D7':['&times;','&#215;'],
+  '\u00F7':['&divide;','&#247;'],
+  '\u00BD':['&frac12;','&#189;'],
+  '\u00BC':['&frac14;','&#188;'],
+  '\u00BE':['&frac34;','&#190;'],
+  '\u00B2':['&sup2;','&#178;'],
+  '\u00B3':['&sup3;','&#179;'],
+  '\u00B5':['&micro;','&#181;'],
+  '\u2020':['&dagger;','&#8224;'],
+  '\u2021':['&Dagger;','&#8225;'],
+  '\u2030':['&permil;','&#8240;'],
+  /* Latin accents — uppercase */
+  '\u00C0':['&Agrave;','&#192;'],'\u00C1':['&Aacute;','&#193;'],
+  '\u00C2':['&Acirc;','&#194;'], '\u00C3':['&Atilde;','&#195;'],
+  '\u00C4':['&Auml;','&#196;'],  '\u00C5':['&Aring;','&#197;'],
+  '\u00C6':['&AElig;','&#198;'], '\u00C7':['&Ccedil;','&#199;'],
+  '\u00C8':['&Egrave;','&#200;'],'\u00C9':['&Eacute;','&#201;'],
+  '\u00CA':['&Ecirc;','&#202;'], '\u00CB':['&Euml;','&#203;'],
+  '\u00CC':['&Igrave;','&#204;'],'\u00CD':['&Iacute;','&#205;'],
+  '\u00CE':['&Icirc;','&#206;'], '\u00CF':['&Iuml;','&#207;'],
+  '\u00D0':['&ETH;','&#208;'],   '\u00D1':['&Ntilde;','&#209;'],
+  '\u00D2':['&Ograve;','&#210;'],'\u00D3':['&Oacute;','&#211;'],
+  '\u00D4':['&Ocirc;','&#212;'], '\u00D5':['&Otilde;','&#213;'],
+  '\u00D6':['&Ouml;','&#214;'],  '\u00D8':['&Oslash;','&#216;'],
+  '\u00D9':['&Ugrave;','&#217;'],'\u00DA':['&Uacute;','&#218;'],
+  '\u00DB':['&Ucirc;','&#219;'], '\u00DC':['&Uuml;','&#220;'],
+  '\u00DD':['&Yacute;','&#221;'],'\u00DE':['&THORN;','&#222;'],
+  /* Latin accents — lowercase */
+  '\u00E0':['&agrave;','&#224;'],'\u00E1':['&aacute;','&#225;'],
+  '\u00E2':['&acirc;','&#226;'], '\u00E3':['&atilde;','&#227;'],
+  '\u00E4':['&auml;','&#228;'],  '\u00E5':['&aring;','&#229;'],
+  '\u00E6':['&aelig;','&#230;'], '\u00E7':['&ccedil;','&#231;'],
+  '\u00E8':['&egrave;','&#232;'],'\u00E9':['&eacute;','&#233;'],
+  '\u00EA':['&ecirc;','&#234;'], '\u00EB':['&euml;','&#235;'],
+  '\u00EC':['&igrave;','&#236;'],'\u00ED':['&iacute;','&#237;'],
+  '\u00EE':['&icirc;','&#238;'], '\u00EF':['&iuml;','&#239;'],
+  '\u00F0':['&eth;','&#240;'],   '\u00F1':['&ntilde;','&#241;'],
+  '\u00F2':['&ograve;','&#242;'],'\u00F3':['&oacute;','&#243;'],
+  '\u00F4':['&ocirc;','&#244;'], '\u00F5':['&otilde;','&#245;'],
+  '\u00F6':['&ouml;','&#246;'],  '\u00F8':['&oslash;','&#248;'],
+  '\u00F9':['&ugrave;','&#249;'],'\u00FA':['&uacute;','&#250;'],
+  '\u00FB':['&ucirc;','&#251;'], '\u00FC':['&uuml;','&#252;'],
+  '\u00FD':['&yacute;','&#253;'],'\u00FE':['&thorn;','&#254;'],
+  '\u00DF':['&szlig;','&#223;'], '\u00FF':['&yuml;','&#255;'],
+  /* Extended */
+  '\u0152':['&OElig;','&#338;'], '\u0153':['&oelig;','&#339;'],
+  '\u0160':['&Scaron;','&#352;'],'\u0161':['&scaron;','&#353;'],
+  '\u0178':['&Yuml;','&#376;'],
+  '\u00A1':['&iexcl;','&#161;'],'\u00BF':['&iquest;','&#191;'],
+  '\u00AB':['&laquo;','&#171;'],'\u00BB':['&raquo;','&#187;'],
+  '\u00A7':['&sect;','&#167;'],  '\u00B6':['&para;','&#182;'],
+  '\u00B7':['&middot;','&#183;'],'\u00A6':['&brvbar;','&#166;'],
+};
+/* ═══════════════════════════════════════════════════ */
+
+let mode = 'named';
+let found = {};
+let converted = {};
+let currentText = '';
+let debounceTimer;
+
+function setMode(m){
+  mode = m;
+  document.getElementById('btn-named').classList.toggle('active', m==='named');
+  document.getElementById('btn-num').classList.toggle('active', m==='num');
+  if(currentText) renderAll();
+}
+
+function liveValidate(){
+  clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(runValidate, 120);
+}
+
+function runValidate(){
+  currentText = document.getElementById('input').value;
+  if(!currentText.trim()){
+    document.getElementById('preview').innerHTML='<span class="empty">Your text will appear here as you type…</span>';
+    document.getElementById('stats').innerHTML='';
+    document.getElementById('table-area').innerHTML='<div class="empty">No special characters detected yet.</div>';
+    document.getElementById('output-card').style.display='none';
+    found={}; converted={};
+    return;
+  }
+  /* Rebuild found counts, keep existing converted flags */
+  const prevConverted = Object.assign({}, converted);
+  found={};
+  for(const ch of currentText){
+    if(ENTITIES[ch]) found[ch]=(found[ch]||0)+1;
+  }
+  /* Only keep converted flags for chars still present */
+  converted={};
+  for(const ch of Object.keys(prevConverted)){
+    if(found[ch]) converted[ch]=true;
+  }
+  /* Do NOT auto-convert here — let user see highlights first */
+  renderAll();
+}
+
+function renderAll(){
+  renderPreview();
+  renderTable();
+  renderStats();
+  renderOutput();
+}
+
+function renderPreview(){
+  const box = document.getElementById('preview');
+  if(!currentText){ box.innerHTML='<span class="empty">Your text will appear here as you type…</span>'; return; }
+  let html='';
+  for(const ch of currentText){
+    if(ENTITIES[ch]){
+      const esc = escHtml(ch);
+      const done = !!converted[ch];
+      if(done){
+        html += `<mark class="converted" title="Converted">${esc}</mark>`;
+      } else {
+        html += `<mark title="Click to convert" onclick="convertChar('${escJs(ch)}')">${esc}</mark>`;
+      }
+    } else {
+      html += escHtml(ch);
+    }
+  }
+  box.innerHTML = html;
+}
+
+function renderStats(){
+  const el = document.getElementById('stats');
+  const total = Object.values(found).reduce((a,b)=>a+b,0);
+  const unique = Object.keys(found).length;
+  const conv = Object.keys(converted).length;
+  if(!total){ el.innerHTML='<span class="badge ok"><i class="ti ti-circle-check" aria-hidden="true"></i>No special characters</span>'; return; }
+  let h=`<span class="badge err"><i class="ti ti-alert-triangle" aria-hidden="true"></i>${total} occurrence${total>1?'s':''}</span>`;
+  h+=`<span class="badge warn"><i class="ti ti-scan" aria-hidden="true"></i>${unique} unique</span>`;
+  if(conv) h+=`<span class="badge ok"><i class="ti ti-checks" aria-hidden="true"></i>${conv} converted</span>`;
+  el.innerHTML=h;
+}
+
+function renderTable(){
+  const area = document.getElementById('table-area');
+  const chars = Object.keys(found);
+  if(!chars.length){ area.innerHTML='<div class="empty">No special characters detected.</div>'; return; }
+  const rows = chars.map(ch=>{
+    const [named,num] = ENTITIES[ch];
+    const done = !!converted[ch];
+    const entity = mode==='named'?named:num;
+    return `<tr class="${done?'done':''}">
+      <td class="char">${escHtml(ch)}</td>
+      <td class="code">U+${ch.codePointAt(0).toString(16).toUpperCase().padStart(4,'0')}</td>
+      <td class="entity">${escHtml(entity)}</td>
+      <td class="cnt">${found[ch]}</td>
+      <td><button class="convert-btn${done?' done':''}" ${done?'disabled':''} onclick="convertChar('${escJs(ch)}')">${done?'<i class="ti ti-check"></i> done':'Convert'}</button></td>
+    </tr>`;
+  }).join('');
+  area.innerHTML=`<div class="table-wrap"><table>
+    <thead><tr><th>Char</th><th>Code</th><th>Entity (${mode==='named'?'named':'numeric'})</th><th style="text-align:center">×</th><th></th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table></div>`;
+}
+
+function convertChar(ch){
+  if(!ENTITIES[ch]) return;
+  converted[ch]=true;
+  renderAll();
+}
+
+function convertAll(){
+  if(!currentText){ return; }
+  for(const ch of Object.keys(found)) converted[ch]=true;
+  renderAll();
+}
+
+function renderOutput(){
+  const card = document.getElementById('output-card');
+  const box = document.getElementById('output');
+  if(!currentText || !Object.keys(converted).length){ card.style.display='none'; return; }
+  let out='';
+  for(const ch of currentText){
+    out += converted[ch] ? ENTITIES[ch][mode==='named'?0:1] : ch;
+  }
+  box.textContent = out;
+  card.style.display='block';
+}
+
+function clearAll(){
+  document.getElementById('input').value='';
+  document.getElementById('preview').innerHTML='<span class="empty">Your text will appear here as you type…</span>';
+  document.getElementById('stats').innerHTML='';
+  document.getElementById('table-area').innerHTML='<div class="empty">No special characters detected yet.</div>';
+  document.getElementById('output-card').style.display='none';
+  found={}; converted={}; currentText='';
+}
+
+function copyOutput(){
+  const text = document.getElementById('output').textContent;
+  const btn = document.getElementById('copy-btn');
+  navigator.clipboard.writeText(text).then(()=>{
+    btn.innerHTML='<i class="ti ti-check" aria-hidden="true"></i>Copied!';
+    btn.classList.add('active');
+    setTimeout(()=>{ btn.innerHTML='<i class="ti ti-copy" aria-hidden="true"></i>Copy'; btn.classList.remove('active'); },1800);
+  });
+}
+
+function escHtml(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function escJs(ch){ return ch.replace(/\\/g,'\\\\').replace(/'/g,"\\'"); }
+</script>
