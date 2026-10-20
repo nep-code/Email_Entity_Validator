@@ -72,7 +72,7 @@ td.cnt{font-family:var(--mono);font-size:12px;color:var(--c-muted);text-align:ce
 
   <div class="card">
     <div class="label"><i class="ti ti-clipboard-text" aria-hidden="true"></i>Email copy</div>
-    <textarea id="input" placeholder="Paste your email text here…&#10;&#10;Example: © 2024 — "Don't miss it!" § 3 applies &amp; more…" oninput="liveValidate()"></textarea>
+    <textarea id="input" placeholder="Paste your email text here…&#10;&#10;Example: © 2024 — 'Don't miss it!' § 3 applies &amp; more… " oninput="liveValidate()"></textarea>
     <div class="toolbar">
       <button class="btn active" id="btn-named" onclick="setMode('named')">Named &amp;copy;</button>
       <button class="btn" id="btn-num" onclick="setMode('num')">Numeric &#169;</button>
@@ -202,6 +202,7 @@ let found = {};
 let converted = {};
 let currentText = '';
 let debounceTimer;
+let removedLS = 0; /* count of auto-removed U+2028 characters */
 
 function setMode(m){
   mode = m;
@@ -212,17 +213,27 @@ function setMode(m){
 
 function liveValidate(){
   clearTimeout(debounceTimer);
+  if(document.getElementById('input').value.indexOf('\u2028')>-1){ runValidate(); return; }
   debounceTimer = setTimeout(runValidate, 120);
 }
 
 function runValidate(){
-  currentText = document.getElementById('input').value;
+  const ta = document.getElementById('input');
+  /* U+2028 (LINE SEPARATOR) looks like a normal space (U+0020) — strip it automatically */
+  const hits = (ta.value.match(/\u2028/g)||[]).length;
+  if(hits){
+    const pos = ta.selectionStart - (ta.value.slice(0, ta.selectionStart).match(/\u2028/g)||[]).length;
+    ta.value = ta.value.replace(/\u2028/g, '');
+    ta.setSelectionRange(pos, pos);
+    removedLS += hits;
+  }
+  currentText = ta.value;
   if(!currentText.trim()){
     document.getElementById('preview').innerHTML='<span class="empty">Your text will appear here as you type…</span>';
     document.getElementById('stats').innerHTML='';
     document.getElementById('table-area').innerHTML='<div class="empty">No special characters detected yet.</div>';
     document.getElementById('output-card').style.display='none';
-    found={}; converted={};
+    found={}; converted={}; if(!ta.value) removedLS=0;
     return;
   }
   /* Rebuild found counts, keep existing converted flags */
@@ -272,11 +283,12 @@ function renderStats(){
   const total = Object.values(found).reduce((a,b)=>a+b,0);
   const unique = Object.keys(found).length;
   const conv = Object.keys(converted).length;
-  if(!total){ el.innerHTML='<span class="badge ok"><i class="ti ti-circle-check" aria-hidden="true"></i>No special characters</span>'; return; }
+  const ls = removedLS ? `<span class="badge warn"><i class="ti ti-space" aria-hidden="true"></i>${removedLS} hidden U+2028 removed</span>` : '';
+  if(!total){ el.innerHTML='<span class="badge ok"><i class="ti ti-circle-check" aria-hidden="true"></i>No special characters</span>'+ls; return; }
   let h=`<span class="badge err"><i class="ti ti-alert-triangle" aria-hidden="true"></i>${total} occurrence${total>1?'s':''}</span>`;
   h+=`<span class="badge warn"><i class="ti ti-scan" aria-hidden="true"></i>${unique} unique</span>`;
   if(conv) h+=`<span class="badge ok"><i class="ti ti-checks" aria-hidden="true"></i>${conv} converted</span>`;
-  el.innerHTML=h;
+  el.innerHTML=h+ls;
 }
 
 function renderTable(){
@@ -331,7 +343,7 @@ function clearAll(){
   document.getElementById('stats').innerHTML='';
   document.getElementById('table-area').innerHTML='<div class="empty">No special characters detected yet.</div>';
   document.getElementById('output-card').style.display='none';
-  found={}; converted={}; currentText='';
+  found={}; converted={}; currentText=''; removedLS=0;
 }
 
 function copyOutput(){
